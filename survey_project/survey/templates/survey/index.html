@@ -1,0 +1,35 @@
+{% extends 'survey/base.html' %}
+{% block content %}
+    <h1 class="mb-4 text-center">Sondages disponibles</h1>
+    {% if surveys %}
+        <div class="row row-cols-1 row-cols-md-2 g-4">
+            {% for survey in surveys %}
+                <div class="col">
+                    <div class="card h-100 survey-card">
+                        <div class="card-body">
+                            <h5 class="card-title">{{ survey.title }}</h5>
+                            <p class="card-text text-muted">
+                                Créé par {{ survey.creator.username }} le {{ survey.pub_date|date:"d/m/Y" }}
+                            </p>
+                            <p class="card-text">
+                                <small class="text-muted">
+                                    {% with vote_count=survey.vote_set.count %}
+                                        {{ vote_count }} vote{{ vote_count|pluralize }}
+                                    {% endwith %}
+                                </small>
+                            </p>
+                            <div class="d-flex gap-2">
+                                <a href="{% url 'survey:detail' survey.id %}" class="btn btn-primary btn-sm">Voir / Voter</a>
+                                <a href="{% url 'survey:results' survey.id %}" class="btn btn-outline-secondary btn-sm">Résultats</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="alert alert-info text-center">
+            Aucun sondage disponible pour le moment.
+        </div>
+    {% endif %}
+{% endblock %}

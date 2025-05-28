@@ -1,0 +1,39 @@
+{% extends 'survey/base.html' %}
+{% block content %}
+    <h1 class="mb-5 text-center">Mes sondages</h1>
+    {% if surveys %}
+        <div class="row row-cols-1 row-cols-md-2 g-4">
+            {% for survey in surveys %}
+                <div class="col">
+                    <div class="card h-100 survey-card">
+                        <div class="card-body">
+                            <h5 class="card-title">{{ survey.title }}</h5>
+                            <p class="card-text text-muted">
+                                Créé le {{ survey.pub_date|date:"d/m/Y" }}
+                            </p>
+                            <p class="card-text">
+                                <span class="badge bg-primary rounded-pill">
+                                    {% with vote_count=survey.vote_set.count %}
+                                        {{ vote_count }} vote{{ vote_count|pluralize }}
+                                    {% endwith %}
+                                </span>
+                            </p>
+                            <div class="d-flex gap-2 flex-wrap">
+                                <a href="{% url 'survey:detail' survey.id %}" class="btn btn-primary btn-sm">Voir</a>
+                                <a href="{% url 'survey:edit_survey' survey.id %}" class="btn btn-outline-primary btn-sm">Modifier</a>
+                                <a href="{% url 'survey:results' survey.id %}" class="btn btn-outline-secondary btn-sm">Résultats</a>
+                                <a href="{% url 'survey:delete_survey' survey.id %}" class="btn btn-outline-danger btn-sm" onclick="return confirm('Voulez-vous vraiment supprimer ce sondage ?');">Supprimer</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="card shadow-sm">
+            <div class="card-body text-center">
+                <p class="text-muted mb-0">Vous n'avez créé aucun sondage.</p>
+            </div>
+        </div>
+    {% endif %}
+{% endblock %}

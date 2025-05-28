@@ -1,0 +1,74 @@
+{% extends 'survey/base.html' %}
+{% block content %}
+    <div class="card shadow-sm">
+        <div class="card-body">
+            <h2 class="card-title mb-4">Modifier le sondage</h2>
+            {% if error_message %}
+                <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                    <i class="bi bi-exclamation-triangle me-2"></i>{{ error_message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            {% endif %}
+            <form method="post">
+                {% csrf_token %}
+                <div class="mb-4">
+                    <label for="{{ survey_form.title.id_for_label }}" class="form-label fw-bold">Titre du sondage</label>
+                    {{ survey_form.title }}
+                </div>
+                <div class="mb-4 form-check">
+                    {{ survey_form.allow_multiple_choices }}
+                    <label for="{{ survey_form.allow_multiple_choices.id_for_label }}" class="form-check-label">Autoriser plusieurs réponses</label>
+                </div>
+                <h4 class="mb-3">Options</h4>
+                <div id="choices" class="mb-4">
+                    {% for choice in choices %}
+                        <div class="input-group mb-2 choice-wrapper">
+                            <span class="input-group-text"><i class="bi bi-list"></i></span>
+                            <input type="text" name="choices" value="{{ choice }}" class="form-control choice-input" placeholder="Entrez une option">
+                        </div>
+                    {% endfor %}
+                </div>
+                <div class="d-flex gap-2 mb-4">
+                    <button type="button" class="btn btn-outline-primary" onclick="addChoice()">
+                        <i class="bi bi-plus-circle me-2"></i>Ajouter une option
+                    </button>
+                    <button type="button" class="btn btn-outline-danger" onclick="removeChoice()">
+                        <i class="bi bi-trash me-2"></i>Supprimer la dernière option
+                    </button>
+                </div>
+                <button type="submit" class="btn btn-primary">Enregistrer les modifications</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        function addChoice() {
+            const div = document.getElementById('choices');
+            const wrapper = document.createElement('div');
+            wrapper.className = 'input-group mb-2 choice-wrapper';
+            wrapper.style.opacity = '0';
+            wrapper.style.transform = 'translateY(10px)';
+            wrapper.innerHTML = `
+                <span class="input-group-text"><i class="bi bi-list"></i></span>
+                <input type="text" name="choices" class="form-control choice-input" placeholder="Entrez une option">
+            `;
+            div.appendChild(wrapper);
+            setTimeout(() => {
+                wrapper.style.transition = 'all 0.3s';
+                wrapper.style.opacity = '1';
+                wrapper.style.transform = 'translateY(0)';
+            }, 10);
+        }
+
+        function removeChoice() {
+            const div = document.getElementById('choices');
+            if (div.children.length > 2) {
+                const last = div.lastChild;
+                last.style.transition = 'all 0.3s';
+                last.style.opacity = '0';
+                last.style.transform = 'translateY(10px)';
+                setTimeout(() => div.removeChild(last), 300);
+            }
+        }
+    </script>
+{% endblock %}

@@ -1,0 +1,55 @@
+{% extends 'survey/base.html' %}
+{% block content %}
+    <div class="card shadow-sm">
+        <div class="card-body">
+            <h2 class="card-title mb-4">Créer un sondage</h2>
+            {% if error_message %}
+                <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                    {{ error_message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            {% endif %}
+            <form method="post">
+                {% csrf_token %}
+                <div class="mb-3">
+                    <label for="{{ survey_form.title.id_for_label }}" class="form-label">Titre</label>
+                    {{ survey_form.title }}
+                </div>
+                <div class="mb-3 form-check">
+                    {{ survey_form.allow_multiple_choices }}
+                    <label for="{{ survey_form.allow_multiple_choices.id_for_label }}" class="form-check-label">Autoriser plusieurs réponses</label>
+                </div>
+                <h4 class="mb-3">Options</h4>
+                <div id="choices">
+                    {% for choice in choices %}
+                        <input type="text" name="choices" value="{{ choice }}" class="form-control choice-input mb-2" placeholder="Entrez une option">
+                    {% endfor %}
+                </div>
+                <div class="d-flex gap-2 mb-3">
+                    <button type="button" class="btn btn-outline-primary" onclick="addChoice()">Ajouter une option</button>
+                    <button type="button" class="btn btn-outline-danger" onclick="removeChoice()">Supprimer la dernière option</button>
+                </div>
+                <button type="submit" class="btn btn-primary">Créer</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        function addChoice() {
+            const div = document.getElementById('choices');
+            const input = document.createElement('input');
+            input.type = 'text';
+            input.name = 'choices';
+            input.className = 'form-control choice-input mb-2';
+            input.placeholder = 'Entrez une option';
+            div.appendChild(input);
+        }
+
+        function removeChoice() {
+            const div = document.getElementById('choices');
+            if (div.children.length > 2) {
+                div.removeChild(div.lastChild);
+            }
+        }
+    </script>
+{% endblock %}
